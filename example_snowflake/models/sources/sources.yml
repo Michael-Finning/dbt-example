@@ -1,0 +1,31 @@
+sources:
+  - name: raw_customer
+    description: "This is the source for the cat assets data."
+    database: DIG_MASTER_PROD  
+    schema: CUSTOMER_MASTER  
+    tables:
+      - name: CUSTOMER_ORGANIZATION
+      - name: DEALER_CUSTOMER_ORGANIZATION
+        loaded_at_field: REFRESH_TIMESTAMP
+        freshness:
+          warn_after: {count: 24, period: hour}
+          error_after: {count: 48, period: hour}
+        columns:
+          - name: DEALER_CUSTOMER_NUMBER
+            data_type: Varchar
+            tests:
+              - not_null
+          
+          - name: REGION_CODE
+            data_type: Varchar
+            tests:
+              - accepted_values:
+                  values: ["FINCA", "FINSA", "FINUK", "FINSK"]
+                  where: "upper(REGION_CODE) = REGION_CODE"
+  - name: raw_foresight
+    description: "This contains foresight data on DIG!!!."
+    database: DIG_MASTER_PROD  
+    schema: FORESIGHT  
+    tables:
+      - name:  FORESIGHT_ASSET_COMPONENT_HEALTH_STATUS
+      - name:   FORESIGHT_EXCEPTION_DETAILS
